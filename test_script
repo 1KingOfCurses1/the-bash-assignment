@@ -1,0 +1,164 @@
+#!/bin/bash
+#
+# A simple framework for testing the bn scripts
+#
+# Returns the number of failed test cases.
+#
+# Format of a test:
+#     test 'command' expected_return_value 'stdin text' 'expected stdout' 'expected stderr'
+#
+# Some example test cases are given. You should add more test cases.
+#
+# Shan Truong, McMaster University, 2024
+
+
+# GLOBALS: tc = test case number, fails = number of failed cases
+declare -i tc=0
+declare -i fails=0
+
+############################################
+# Run a single test. Runs a given command 3 times
+# to check the return value, stdout, and stderr
+#
+# GLOBALS: tc, fails
+# PARAMS: $1 = command
+#         $2 = expected return value
+#         $3 = standard input text to send
+#         $4 = expected stdout
+#         $5 = expected stderr
+# RETURNS: 0 = success, 1 = bad return, 
+#          2 = bad stdout, 3 = bad stderr
+############################################
+test() {
+    tc=tc+1
+
+    local COMMAND=$1
+    local RETURN=$2
+	local STDIN=$3
+    local STDOUT=$4
+    local STDERR=$5
+
+    # CHECK RETURN VALUE
+    $COMMAND <<< "$STDIN" >/dev/null 2>/dev/null
+    local A_RETURN=$?
+
+    if [[ "$A_RETURN" != "$RETURN" ]]; then
+        echo "Test $tc Failed"
+        echo "   $COMMAND"
+        echo "   Expected Return: $RETURN"
+        echo "   Actual Return: $A_RETURN"
+        fails=$fails+1
+        return 1
+    fi
+
+    # CHECK STDOUT
+    local A_STDOUT=$($COMMAND <<< "$STDIN" 2>/dev/null)
+
+    if [[ "$STDOUT" != "$A_STDOUT" ]]; then
+        echo "Test $tc Failed"
+        echo "   $COMMAND"
+        echo "   Expected STDOUT: $STDOUT"
+        echo "   Actual STDOUT: $A_STDOUT"
+        fails=$fails+1
+        return 2
+    fi
+    
+    # CHECK STDERR
+    local A_STDERR=$($COMMAND <<< "$STDIN" 2>&1 >/dev/null)
+
+    if [[ "$STDERR" != "$A_STDERR" ]]; then
+        echo "Test $tc Failed"
+        echo "   $COMMAND"
+        echo "   Expected STDERR: $STDERR"
+        echo "   Actual STDERR: $A_STDERR"
+        fails=$fails+1
+        return 3
+    fi
+    
+    # SUCCESS
+    echo "Test $tc Passed"
+    return 0
+}
+
+##########################################
+# EXAMPLE TEST CASES
+##########################################
+
+# simple success
+test './bn 1 m' 0 '1890' 'Top male name in 1890: John' ''
+
+# multi line success
+test './bn 1 b' 0 '1890' 'Top male name in 1890: John
+Top female name in 1890: Mary' ''
+
+# error case
+test './bn' 3 '18800' '' 'Badly formatted year: 18800'  
+
+# multi line error case #2
+test './bn 100 X' 2 '' '' 'Bad second parameter: X
+Usage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]'
+
+##########################################
+# EXTRA EXAMPLE TEST CASES 
+##########################################
+
+# Success, default top when only gender is given
+# bn M <<<1880
+test './bn M' 0 '1880' 'Top 5 male names in 1880
+1: John
+2: William
+3: James
+4: Charles
+5: George' ''
+
+# Success, both genders, top 2 for year (plural format)
+# bn 2 <<<2000
+test './bn 2' 0 '2000' 'Top 2 male names in 2000
+1: Jacob
+2: Michael
+Top 2 female names in 2000
+1: Emily
+2: Hannah' ''
+
+# Too many parameters (exit code 1)
+# bn 1 m m
+test './bn 1 m m' 1 '' '' 'Too many parameters
+Usage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]'
+
+# Extra parameter when first arg is gender (exit code 1)
+# bn m 10
+test './bn m 10' 1 '' '' 'Extra parameter: 10
+Usage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]'
+
+# Bad first parameter (not 1..100) (exit code 2)
+# bn 1111 X
+test './bn 1111 X' 2 '' '' 'Bad first parameter: 1111
+Usage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]'
+
+# No data for year (4 digits but outside data range) (exit code 4)
+# bn  (stdin: 1111)
+test './bn' 4 '1111' '' 'No data for 1111'
+
+# Singular format with lowercase gender
+# bn 1 f <<<1890
+test './bn 1 f' 0 '1890' 'Top female name in 1890: Mary' ''
+
+# Plural format with explicit gender and N=2
+# bn 2 m <<<2000
+test './bn 2 m' 0 '2000' 'Top 2 male names in 2000
+1: Jacob
+2: Michael' ''
+
+# Plural format with explicit gender and N=2 (female)
+# bn 2 f <<<2000
+test './bn 2 f' 0 '2000' 'Top 2 female names in 2000
+1: Emily
+2: Hannah' ''
+
+# Usage shown on bad second parameter (uppercase invalid)
+# bn 5 X
+test './bn 5 X' 2 '' '' 'Bad second parameter: X
+Usage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]'
+
+# return code
+exit $fails

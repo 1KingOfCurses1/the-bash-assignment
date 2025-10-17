@@ -156,16 +156,16 @@ then
 
             outputReset
 
-        elif [[ $year =~ ^[0-9]{3}$ ]]
+        elif [[ ! $year =~ ^[0-9]{4}$ ]]
         then
             errorMessage 5 $year
 
-            exit 2
+            exit 3
 
         else
             errorMessage 6 $year
 
-            exit 2
+            exit 4
         fi
     done
 
@@ -275,7 +275,7 @@ then
 
     #reads the user input that goes to stdin (the <<<year value that is passed in)
     read -r year
-    
+
     if [[ $gender =~ ^.+$ ]]
     then 
         errorMessage 2 $gender
