@@ -1,5 +1,6 @@
 #!/bin/bash
 
+
 errorMessage() {
 
     if [[ $1 -eq 1 ]]
@@ -28,7 +29,65 @@ errorMessage() {
 }
 
 help(){
-    echo "Help Message"
+    echo "bn - Baby Name Finder (v1.0.0)
+----------------------------------------
+Displays the most popular baby names for a given year
+using U.S. Social Security baby name data files.
+
+USAGE:
+  bn [<num: 1-100>] [<gender: f|F|m|M|b|B>]
+  bn --help
+
+DESCRIPTION:
+  The bn utility reads a year (or multiple years) from standard input
+  and displays the most popular baby names for that year.
+  It uses the yobYYYY.txt files stored in the 'us_baby_names' directory.
+
+ARGUMENTS:
+  <num>       Display the top <num> names for each selected gender.
+               - Must be an integer between 1 and 100.
+               - Defaults to 5 if omitted.
+
+  <gender>    Select which gender(s) to display:
+               m or M  - Display only male names
+               f or F  - Display only female names
+               b or B  - Display both male and female names
+               (Defaults to both if omitted)
+
+  --help      Display this help message and exit.
+
+NO ARGUMENT MODE:
+  Running bn with no arguments enters interactive mode.
+  Type a year (one per line) to see the top 5 male and female names
+  for that year.
+  
+  Example:
+      $ bn
+      1890
+      Top 5 male names in 1890
+      ...
+      Top 5 female names in 1890
+
+  To exit interactive mode:
+      Press Ctrl+D (End-of-File)
+      or Ctrl+C (Terminate)
+
+NOTES:
+  - Valid years range from 1880 to 2022.
+  - The yobYYYY.txt data files must exist in:
+        us_baby_names/
+  - Exit codes:
+        0  Successful execution
+        1  Too many parameters or extra parameter
+        2  Invalid parameter
+        3  Badly formatted year (not exactly 4 digits)
+        4  No data available for the given year
+
+EXAMPLES:
+  bn 1 m <<<1890          Show the top male name in 1890
+  bn 1 b <<<1890          Show the top male and female names in 1890
+  bn 2 <<<2000            Show the top 2 names of each gender in 2000
+  bn M <<<1880            Show the top 5 male names in 1880 (default top)"
 }
 
 assignGender(){
@@ -48,9 +107,9 @@ assignGender(){
 
 top(){
 
-    range="$1"
-    gen="$2"
-    year="$3"
+    local range="$1"
+    local gen="$2"
+    local year="$3"
 
     file="$HOME/the-bash-assignment-1KingOfCurses1/us_baby_names/yob${year}.txt"
 
@@ -75,7 +134,7 @@ top(){
 
 topMessage(){
 
-    gend="$1"
+    local gend="$1"
 
 
     if [[ $topValue -eq 1 ]]

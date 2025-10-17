@@ -160,5 +160,9 @@ test './bn 2 f' 0 '2000' 'Top 2 female names in 2000
 test './bn 5 X' 2 '' '' 'Bad second parameter: X
 Usage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]'
 
+# Out-of-range year passed via stdin with valid arguments returns exit 4
+# ./bn 1 M <<<2030
+test './bn 1 M' 4 '2030' '' 'No data for 2030'
+
 # return code
 exit $fails
