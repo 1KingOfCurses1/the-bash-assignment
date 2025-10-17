@@ -1,0 +1,114 @@
+#!/bin/bash
+
+errorMessage() {
+
+    if [[ $1 -eq 1 ]]
+    then
+        echo -e "Too many parameters\nUsage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]" >&2
+
+    elif [[ $1 -eq 2 ]]
+    then
+        echo -e "Extra parameter: $gender\nUsage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]" >&2
+
+    elif [[ $1 -eq 3 ]]
+    then
+        echo -e "Bad first parameter: $topValue\nUsage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]" >&2
+
+    elif [[ $1 -eq 4 ]]
+    then
+        echo -e "Bad second parameter: $gender\nUsage: bn [<num: 1 to 100>] [<assigned gender: f|F|m|M|b|B>]" >&2
+
+    elif [[ $1 -eq 5 ]]
+    then
+        echo "Badly formatted year: $year" >&2
+
+    else
+        echo "No data for $year" >&2
+    fi
+}
+
+top(){
+
+    echo "top X: $topValue gender: $gender year: $year"
+}
+
+help(){
+    echo "Help Message"
+}
+
+topValue="$1"
+gender="$2"
+
+if [[ $# -gt 2 ]]
+then
+    errorMessage 1
+
+    exit 1
+fi
+
+if [[ $topValue == "--help" ]]
+then
+    help
+
+elif [[ $topValue =~ ^[[:space:]]*$ ]]
+then
+    topValue="5"
+    gender="b"
+
+    while read year
+    do
+        if [[ $year =~ ^(18(8[6-9]|9[0-9])|19[0-9]{2}|20([0-1][0-9]|2[0-2]))$ ]]
+        then
+            
+            top $topValue $gender $year
+
+        elif [[ $year =~ ^[0-9]{3}$ ]]
+        then
+            errorMessage 5 $year
+
+            exit 2
+
+        else
+            errorMessage 6 $year
+
+            exit 2
+        fi
+    done
+
+elif [[ $topValue =~ ^([0-9]|[1-9][0-9]|100)$ ]]
+then
+    echo "top X: $topValue gender: $gender"
+
+    if [[ $gender =~ [mMfFbB] ]]
+    then
+        echo "In this pos: values-- top X: $topValue gender: $gender"
+
+    elif [[ $gender =~ ^[[:space:]]*$ ]]
+    then
+        echo "In this pos(2): values-- top X: $topValue gender: $gender"
+
+    else
+        errorMessage 4 $gender
+
+        exit 2
+    fi
+
+elif [[ $topValue =~ [mMfFbB] ]]
+then
+
+    if [[ $gender =~ ^.+$ ]]
+    then 
+        errorMessage 2 $gender
+
+        exit 1
+    fi
+
+    gender="$topValue"
+    topValue="5"
+    echo "second: top X: $topValue gender: $gender"
+
+else
+    errorMessage 3 $topValue
+
+    exit 2
+fi
