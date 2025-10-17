@@ -27,17 +27,97 @@ errorMessage() {
     fi
 }
 
-top(){
-
-    echo "top X: $topValue gender: $gender year: $year"
-}
-
 help(){
     echo "Help Message"
 }
 
+assignGender(){
+
+    if [[ $gender =~ ^[mM]$ ]]
+    then
+        gender="M"
+    
+    elif [[ $gender =~ ^[fF]$ ]]
+    then
+        gender="F"
+    
+    else
+        gender=""
+    fi
+}
+
+top(){
+
+    range="$1"
+    gen="$2"
+    year="$3"
+
+    file="$HOME/the-bash-assignment-1KingOfCurses1/us_baby_names/yob${year}.txt"
+
+    if [[ $range -eq 1 ]]
+    then
+
+        output+=$(grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1)
+
+    else
+
+        #sorting for highest number given the gender from the file picked by user then displaying only the top names the user selects then only displaying the first column (name) and numbering the lines
+        #For context 
+        #sort -t, -k3,3nr = -t splits the line from each comma to get x number of columns (in our case 3)
+        #-k3,3 searches though column 3 only (so we are only sorting through the number values for the names column)
+        #nr changes it to numeric sorting with the n and the r reverses the sort (largest num at the top)
+        # cut -d, -f1 only gets the first column 
+        # nl -w1 -s': ' adds the number to each line
+        grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1 | nl -w1 -s': '
+    fi
+
+}
+
+topMessage(){
+
+    gend="$1"
+
+
+    if [[ $topValue -eq 1 ]]
+    then
+
+        output+="Top "
+
+        if [[ $gend =~ ^[mM]$ ]]
+        then
+
+            output+="male name in $year: "
+        
+        elif [[ $gend =~ ^[fF]$ ]]
+        then
+
+            output+="female name in $year: "
+        fi
+
+    else
+
+        output+="Top $topValue "
+        if [[ $gend =~ ^[mM]$ ]]
+        then
+
+            output+="male names in $year"
+        
+        elif [[ $gend =~ ^[fF]$ ]]
+        then
+
+            output+="female names in $year"
+        fi
+
+    fi
+}
+
+outputReset(){
+    output=""
+}
+
 topValue="$1"
 gender="$2"
+output=""
 
 if [[ $# -gt 2 ]]
 then
@@ -57,10 +137,24 @@ then
 
     while read year
     do
-        if [[ $year =~ ^(18(8[6-9]|9[0-9])|19[0-9]{2}|20([0-1][0-9]|2[0-2]))$ ]]
+        if [[ $year =~ ^(18([8-9][0-9])|19[0-9]{2}|20([0-1][0-9]|2[0-2]))$ ]]
         then
-            
-            top $topValue $gender $year
+
+            topMessage M
+
+            echo "$output"
+
+            top $topValue M $year
+
+            outputReset
+
+            topMessage F
+
+            echo "$output"
+
+            top $topValue F $year
+
+            outputReset
 
         elif [[ $year =~ ^[0-9]{3}$ ]]
         then
@@ -75,17 +169,100 @@ then
         fi
     done
 
+elif [[ $topValue -eq 1 ]]
+then
+
+    #reads the user input that goes to stdin (the <<<year value that is passed in)
+    read -r year
+
+    if [[ $gender =~ [mM] ]]
+    then
+
+        assignGender $gender
+
+        topMessage $gender
+
+        top $topValue $gender $year
+
+        echo "$output"
+
+    elif [[ $gender =~ [fF] ]]
+    then
+
+        assignGender $gender
+
+        topMessage $gender
+
+        top $topValue $gender $year
+
+        echo "$output"
+
+    elif [[ $gender =~ ^[[:space:]]*$ || $gender =~ [bB] ]]
+    then
+            
+        topMessage M
+
+        top $topValue M $year
+
+        echo "$output"
+
+        outputReset
+
+        topMessage F
+
+       top $topValue F $year
+
+        echo "$output"
+
+    else
+        errorMessage 4 $gender
+
+        exit 2
+    fi
+
 elif [[ $topValue =~ ^([0-9]|[1-9][0-9]|100)$ ]]
 then
-    echo "top X: $topValue gender: $gender"
 
-    if [[ $gender =~ [mMfFbB] ]]
-    then
-        echo "In this pos: values-- top X: $topValue gender: $gender"
+    #reads the user input that goes to stdin (the <<<year value that is passed in)
+    read -r year
 
-    elif [[ $gender =~ ^[[:space:]]*$ ]]
+    if [[ $gender =~ [mM] ]]
     then
-        echo "In this pos(2): values-- top X: $topValue gender: $gender"
+        assignGender $gender
+
+        topMessage $gender
+
+        echo "$output"
+
+        top $topValue $gender $year
+
+    elif [[ $gender =~ [fF] ]]
+    then
+
+        assignGender $gender
+
+        topMessage $gender
+
+        echo "$output"
+
+        top $topValue $gender $year
+
+    elif [[ $gender =~ ^[[:space:]]*$ || $gender =~ [bB] ]]
+    then
+        
+        topMessage M
+
+        echo "$output"
+
+        top $topValue M $year
+
+        outputReset
+
+        topMessage F
+
+        echo "$output"
+
+        top $topValue F $year
 
     else
         errorMessage 4 $gender
@@ -96,6 +273,9 @@ then
 elif [[ $topValue =~ [mMfFbB] ]]
 then
 
+    #reads the user input that goes to stdin (the <<<year value that is passed in)
+    read -r year
+    
     if [[ $gender =~ ^.+$ ]]
     then 
         errorMessage 2 $gender
@@ -105,7 +285,12 @@ then
 
     gender="$topValue"
     topValue="5"
-    echo "second: top X: $topValue gender: $gender"
+
+    topMessage $gender
+
+    echo "$output"
+
+    top $topValue $gender $year
 
 else
     errorMessage 3 $topValue
