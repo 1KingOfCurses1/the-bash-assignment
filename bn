@@ -116,7 +116,7 @@ top(){
     if [[ $range -eq 1 ]]
     then
 
-        output+=$(grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1)
+        output+=$(grep ",$gen," $file | sort -t, -k3,3nr 2> /dev/null | head -n "$range" 2> /dev/null | cut -d, -f1 2> /dev/null)
 
     else
 
@@ -127,7 +127,7 @@ top(){
         #nr changes it to numeric sorting with the n and the r reverses the sort (largest num at the top)
         # cut -d, -f1 only gets the first column 
         # nl -w1 -s': ' adds the number to each line
-        grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1 | nl -w1 -s': '
+        grep ",$gen," $file | sort -t, -k3,3nr 2> /dev/null | head -n "$range" 2> /dev/null | cut -d, -f1 2> /dev/null | nl -w1 -s': ' 2> /dev/null
     fi
 
 }
