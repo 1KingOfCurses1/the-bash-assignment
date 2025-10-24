@@ -125,7 +125,7 @@ top(){
     # If the file is missing, return the standard "No data for YEAR" error (exit 4)
     if [[ ! -f "$file" ]]
     then
-        echo "No data for $year" >&2
+        echo "No data for $year"
         exit 4
     fi
 
