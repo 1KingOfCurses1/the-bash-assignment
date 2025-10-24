@@ -60,17 +60,28 @@ ARGUMENTS:
 
   --help      Display this help message and exit.
 
-NO ARGUMENT MODE:
+INTERACTIVE MODE:
   Running bn with no arguments enters interactive mode.
+  You can also enter interactive mode when no year is passed
+  into standard input (stdin). In this mode, bn will repeatedly
+  prompt for a year until you exit.
+
   Type a year (one per line) to see the top 5 male and female names
-  for that year.
-  
+  for that year, or specify arguments such as top count and gender.
+
   Example:
       $ bn
       1890
       Top 5 male names in 1890
       ...
       Top 5 female names in 1890
+
+  You can also combine interactive input with arguments:
+      $ bn 2 f
+      2000
+      Top 2 female names in 2000
+      1995
+      Top 2 female names in 1995
 
   To exit interactive mode:
       Press Ctrl+D (End-of-File)
@@ -91,7 +102,8 @@ EXAMPLES:
   bn 1 m <<<1890          Show the top male name in 1890
   bn 1 b <<<1890          Show the top male and female names in 1890
   bn 2 <<<2000            Show the top 2 names of each gender in 2000
-  bn M <<<1880            Show the top 5 male names in 1880 (default top)"
+  bn M <<<1880            Show the top 5 male names in 1880 (default top)
+  bn 1 f                  Enter interactive mode for female names"
 }
 
 #assigning correct values to gender if captialization is used
@@ -217,6 +229,7 @@ if [[ $topValue == "--help" ]]
 then
     help
 
+#if no input is given
 elif [[ $topValue =~ ^[[:space:]]*$ ]]
 then
     #setting default values to range and gender
@@ -262,6 +275,177 @@ then
             errorMessage 6 $year
 
             exit 4
+        fi
+    done
+
+#if there is no value in stdin
+elif [[ -t 0 ]]
+then
+
+    while true
+    do
+
+        if [[ $topValue -eq 1 ]]
+        then
+
+            #reads the user input that goes to stdin (the <<<year value that is passed in)
+            read -r year
+
+            if [[ $gender =~ [mM] ]]
+            then
+
+                validYear
+
+                assignGender $gender
+
+                topMessage $gender
+
+                #calling top function and passing the range, gender and year given by user (will display the top name)
+                top $topValue $gender $year
+
+                echo "$output"
+
+            elif [[ $gender =~ [fF] ]]
+            then
+
+                validYear
+
+                assignGender $gender
+
+                topMessage $gender
+
+                #calling top function and passing the range, gender and year given by user (will display the top name)
+                top $topValue $gender $year
+
+                echo "$output"
+
+            elif [[ $gender =~ ^[[:space:]]*$ || $gender =~ [bB] ]]
+            then
+                
+                validYear
+
+                topMessage M
+
+                #calling top function and passing the range, gender and year given by user (will display the top name)
+                top $topValue M $year
+
+                echo "$output"
+
+                outputReset
+
+                topMessage F
+
+                #calling top function and passing the range, gender and year given by user (will display the top name)
+                top $topValue F $year
+
+                echo "$output"
+
+            else
+
+                errorMessage 4 $gender
+
+                exit 2
+            fi
+
+        elif [[ $topValue =~ ^([0-9]|[1-9][0-9]|100)$ ]]
+        then
+
+            #reads the user input that goes to stdin (the <<<year value that is passed in)
+            read -r year
+
+            if [[ $gender =~ [mM] ]]
+            then
+                
+                validYear
+                
+                assignGender $gender
+
+                topMessage $gender
+
+                echo "$output"
+
+                #calling top function and passing the range, gender and year given by user (will display the list of top names)
+                top $topValue $gender $year
+
+            elif [[ $gender =~ [fF] ]]
+            then
+
+                validYear
+
+                assignGender $gender
+
+                topMessage $gender
+
+                echo "$output"
+
+                #calling top function and passing the range, gender and year given by user (will display the list of top names)
+                top $topValue $gender $year
+
+            elif [[ $gender =~ ^[[:space:]]*$ || $gender =~ [bB] ]]
+            then
+                
+                validYear
+                
+                topMessage M
+
+                echo "$output"
+
+                #calling top function and passing the range, gender and year given by user (will display the list of top names)
+                top $topValue M $year
+
+                outputReset
+
+                topMessage F
+
+                echo "$output"
+
+                #calling top function and passing the range, gender and year given by user (will display the list of top names)
+                top $topValue F $year
+
+            #if the second parameter is not mMfFbB
+            else
+
+                errorMessage 4 $gender
+
+                exit 2
+            fi
+
+        elif [[ $topValue =~ [mMfFbB] ]]
+        then
+
+            #reads the user input that goes to stdin (the <<<year value that is passed in)
+            read -r year
+
+            #if the second parameter is not a valid value
+            if [[ $gender =~ ^.+$ ]]
+            then 
+
+                errorMessage 2 $gender
+
+                exit 1
+            fi
+
+            #setting default values to range and gender
+            gender="$topValue"
+            topValue="5"
+
+            validYear
+
+            assignGender $gender
+
+            topMessage $gender
+
+            echo "$output"
+
+            #calling top function and passing the range, gender and year given by user (will display the list of top names)
+            top $topValue $gender $year
+
+        #if the first parameter is not from 1 - 100
+        else
+
+            errorMessage 3 $topValue
+
+            exit 2
         fi
     done
 
