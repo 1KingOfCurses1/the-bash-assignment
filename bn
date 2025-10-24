@@ -122,16 +122,23 @@ top(){
     #setting varaible name to file address
     file="$HOME/the-bash-assignment-1KingOfCurses1/us_baby_names/yob${year}.txt"
 
+    # If the file is missing, return the standard "No data for YEAR" error (exit 4)
+    if [[ ! -f "$file" ]]
+    then
+        echo "No data for $year" >&2
+        exit 4
+    fi
+
     if [[ $range -eq 1 ]]
     then
 
         #adding the grep of the top name to the output 
-        output+=$(grep ",$gen," $file | sort -t, -k3,3nr 2> /dev/null | head -n "$range" 2> /dev/null | cut -d, -f1 2> /dev/null)
+        output+=$(grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1)
 
     else
 
         #grep sorts through the file and finds the top names given the range, gender, and year
-        grep ",$gen," $file | sort -t, -k3,3nr 2> /dev/null | head -n "$range" 2> /dev/null | cut -d, -f1 2> /dev/null | nl -w1 -s': ' 2> /dev/null
+        grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1 | nl -w1 -s': '
     fi
 
 }
