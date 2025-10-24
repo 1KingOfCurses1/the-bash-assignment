@@ -120,14 +120,7 @@ top(){
     local year="$3"
 
     #setting varaible name to file address
-    file="$HOME/the-bash-assignment-1KingOfCurses1/us_baby_names/yob${year}.txt"
-
-    # If the file is missing, return the standard "No data for YEAR" error (exit 4)
-    if [[ ! -f "$file" ]]
-    then
-        echo "No data for $year"
-        exit 4
-    fi
+    local file="us_baby_names/yob${year}.txt"
 
     if [[ $range -eq 1 ]]
     then
