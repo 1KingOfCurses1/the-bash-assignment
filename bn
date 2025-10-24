@@ -126,12 +126,12 @@ top(){
     then
 
         #adding the grep of the top name to the output 
-        output+=$(grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1)
+        output+=$(grep ",$gen," $file | sort -t, -k3,3nr 2>/dev/null | head -n "$range" 2>/dev/null | cut -d, -f1 2>/dev/null)
 
     else
 
         #grep sorts through the file and finds the top names given the range, gender, and year
-        grep ",$gen," $file | sort -t, -k3,3nr | head -n "$range" | cut -d, -f1 | nl -w1 -s': '
+        grep ",$gen," $file | sort -t, -k3,3nr 2>/dev/null | head -n "$range" 2>/dev/null | cut -d, -f1 2>/dev/null | nl -w1 -s': ' 2>/dev/null
     fi
 
 }
